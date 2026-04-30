@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruti — Tu transporte inteligente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js"
+    }
+  }
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sun: #FFCA28;
+    --ocean: #00BCD4;
+    --coral: #FF5722;
+    --lime: #76FF03;
+    --night: #0A0E1A;
+    --sand: #FFF8F0;
+    --muted: #8892AA;
+    --card-bg: #111827;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--night);
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 5%;
+    background: rgba(10,14,26,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+.logo-img {
+  height: 80px;  /* ← cambia este número al tamaño que quieras */
+  width: auto;
+}
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 2rem;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .logo-dot { color: var(--sun); }
+  .logo-accent { color: var(--ocean); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color .2s; }
+  .nav-links a:hover { color: #fff; }
+  .nav-cta {
+    background: var(--sun); color: var(--night);
+    border: none; border-radius: 50px; padding: 0.6rem 1.4rem;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.9rem;
+    cursor: pointer; transition: transform .15s, background .2s;
+    text-decoration: none;
+  }
+  .nav-cta:hover { transform: scale(1.04); background: #FFD54F; }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 8rem 5% 4rem;
+    position: relative; overflow: hidden;
+    gap: 2rem;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,188,212,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(255,87,34,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 20% 70%, rgba(255,202,40,0.1) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; z-index: 0; opacity: 0.04;
+    background-image: linear-gradient(rgba(255,255,255,.6) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.6) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .hero-left {
+    position: relative; z-index: 1;
+    animation: fadeUp .7s ease both;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(255,202,40,0.12); border: 1px solid rgba(255,202,40,0.3);
+    border-radius: 50px; padding: 0.35rem 1rem;
+    font-size: 0.8rem; color: var(--sun); margin-bottom: 1.5rem;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sun); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.4rem, 4.5vw, 4.5rem);
+    font-weight: 800; line-height: 1.05;
+  }
+  h1 .hl-ocean { color: var(--ocean); }
+  h1 .hl-sun { color: var(--sun); }
+
+  .hero-sub {
+    font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+    color: var(--muted); max-width: 480px; margin: 1.5rem 0 0;
+    line-height: 1.7;
+  }
+
+  .hero-btns {
+    display: flex; gap: 1rem; margin-top: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--ocean); color: #fff;
+    border: none; border-radius: 50px; padding: 0.85rem 2rem;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 1rem;
+    cursor: pointer; transition: transform .15s, background .2s; text-decoration: none;
+  }
+  .btn-primary:hover { transform: translateY(-2px); background: #00ACC1; }
+  .btn-secondary {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: transparent; color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.2); border-radius: 50px; padding: 0.85rem 2rem;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 1rem;
+    cursor: pointer; transition: border-color .2s, background .2s; text-decoration: none;
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.05); }
+
+  .store-badges {
+    display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;
+  }
+  .store-badge {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px; padding: 0.7rem 1.2rem;
+    font-size: 0.85rem; color: #fff; cursor: pointer;
+    transition: background .2s, transform .15s; text-decoration: none;
+  }
+  .store-badge:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
+  .store-icon { font-size: 1.4rem; }
+
+  /* ─── 3D BUS CANVAS ─── */
+  .hero-right {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    animation: fadeUp .8s .2s ease both;
+  }
+
+  #bus-canvas {
+    width: 100%;
+    max-width: 600px;
+    height: 420px;
+    border-radius: 24px;
+    cursor: grab;
+    display: block;
+  }
+  #bus-canvas:active { cursor: grabbing; }
+
+  .canvas-hint {
+    position: absolute;
+    bottom: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.72rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    animation: fadeUp 1s .8s ease both;
+    opacity: 0;
+    animation-fill-mode: forwards;
+  }
+
+  .canvas-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid rgba(0,188,212,0.2);
+    border-top-color: var(--ocean);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── STATS ─── */
+  .stats {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 2px;
+    padding: 0 5%; margin: 0;
+    position: relative; z-index: 2;
+  }
+  .stat-card {
+    flex: 1; min-width: 150px; max-width: 200px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 1.5rem 1rem; text-align: center;
+  }
+  .stat-card:first-child { border-radius: 16px 0 0 16px; }
+  .stat-card:last-child  { border-radius: 0 16px 16px 0; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; }
+  .stat-num.c-ocean { color: var(--ocean); }
+  .stat-num.c-sun   { color: var(--sun); }
+  .stat-num.c-coral { color: var(--coral); }
+  .stat-num.c-lime  { color: var(--lime); }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* ─── SECTION TITLES ─── */
+  .section { padding: 6rem 5%; }
+  .section-tag {
+    display: inline-block; font-size: 0.75rem; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ocean); margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 800; line-height: 1.1;
+  }
+  .section-sub { color: var(--muted); margin-top: 0.8rem; max-width: 480px; line-height: 1.7; font-size: 1rem; }
+
+  /* ─── HOW IT WORKS ─── */
+  .steps {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem; margin-top: 3rem;
+  }
+  .step-card {
+    background: var(--card-bg); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px; padding: 2rem 1.5rem;
+    position: relative; transition: transform .2s, border-color .2s;
+  }
+  .step-card:hover { transform: translateY(-4px); border-color: rgba(0,188,212,0.3); }
+  .step-num {
+    font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800;
+    opacity: 0.06; position: absolute; top: 1rem; right: 1.2rem; line-height: 1;
+  }
+  .step-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: 1rem;
+  }
+  .step-icon.sun { background: rgba(255,202,40,0.15); }
+  .step-icon.ocean { background: rgba(0,188,212,0.15); }
+  .step-icon.coral { background: rgba(255,87,34,0.15); }
+  .step-icon.lime { background: rgba(118,255,3,0.15); }
+  .step-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: 0.5rem; }
+  .step-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+
+  /* ─── FEATURES ─── */
+  .features-section { background: rgba(255,255,255,0.02); }
+  .features-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.5rem; margin-top: 3rem;
+  }
+  @media(max-width:600px){ .features-grid { grid-template-columns: 1fr; } }
+  .feat-card {
+    background: var(--card-bg); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px; padding: 1.8rem;
+    transition: border-color .2s;
+  }
+  .feat-card:hover { border-color: rgba(255,202,40,0.25); }
+  .feat-card.wide { grid-column: span 2; display: flex; align-items: center; gap: 2rem; }
+  @media(max-width:600px){ .feat-card.wide { grid-column: span 1; flex-direction: column; } }
+  .feat-emoji { font-size: 2rem; margin-bottom: 0.8rem; }
+  .feat-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; }
+  .feat-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  .feat-pill {
+    display: inline-block; background: rgba(255,202,40,0.1);
+    border: 1px solid rgba(255,202,40,0.25); border-radius: 50px;
+    padding: 0.25rem 0.8rem; font-size: 0.75rem; color: var(--sun); margin-top: 0.8rem;
+  }
+
+  /* ─── ROUTE MAP SECTION ─── */
+  .map-section { overflow: hidden; position: relative; }
+  .map-visual {
+    background: #0d1926; border: 1px solid rgba(0,188,212,0.15);
+    border-radius: 24px; padding: 2rem; margin-top: 3rem;
+    position: relative; min-height: 220px; overflow: hidden;
+  }
+  .map-road-h {
+    position: absolute; height: 3px; left: 0; right: 0;
+    background: linear-gradient(90deg, transparent, rgba(0,188,212,0.5), transparent);
+  }
+  .map-road-v {
+    position: absolute; width: 3px; top: 0; bottom: 0;
+    background: linear-gradient(180deg, transparent, rgba(255,255,255,0.1), transparent);
+  }
+  .stop-pin {
+    position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .pin-circle {
+    width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--night);
+  }
+  .pin-label { font-size: 0.65rem; color: #fff; font-weight: 500; white-space: nowrap; }
+  .moving-bus {
+    position: absolute; top: calc(45% - 14px);
+    width: 28px; height: 28px; background: var(--sun); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+    animation: busRoute 6s infinite linear;
+    box-shadow: 0 0 16px rgba(255,202,40,0.6);
+  }
+  @keyframes busRoute {
+    0%  { left: 5%; }
+    100%{ left: 88%; }
+  }
+  .route-line {
+    position: absolute; height: 3px; top: 48%;
+    left: 8%; right: 8%;
+    background: linear-gradient(90deg, var(--ocean), var(--lime));
+    border-radius: 4px;
+  }
+
+
+  /* ─── TESTIMONIALS ─── */
+  .testimonials-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+    gap: 1.5rem; margin-top: 3rem;
+  }
+  .testi-card {
+    background: var(--card-bg); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px; padding: 1.5rem;
+  }
+  .testi-stars { color: var(--sun); font-size: 0.85rem; margin-bottom: 0.8rem; }
+  .testi-text { font-size: 0.9rem; color: #ccc; line-height: 1.6; }
+  .testi-author { display: flex; align-items: center; gap: 0.7rem; margin-top: 1rem; }
+  .testi-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700;
+  }
+  .testi-name { font-size: 0.85rem; font-weight: 500; }
+  .testi-loc  { font-size: 0.75rem; color: var(--muted); }
+
+  /* ─── CTA FINAL ─── */
+  .cta-section {
+    text-align: center; padding: 6rem 5%;
+    background: linear-gradient(160deg, rgba(0,188,212,0.08) 0%, transparent 50%, rgba(255,202,40,0.06) 100%);
+    position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: ''; position: absolute;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,188,212,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+  }
+  .cta-title { font-family: 'Syne', sans-serif; font-size: clamp(2rem,5vw,3.5rem); font-weight: 800; position: relative; z-index:1; }
+  .cta-sub { color: var(--muted); margin: 1rem auto 0; max-width: 440px; line-height: 1.7; position: relative; z-index:1; }
+  .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; position: relative; z-index:1; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding: 3rem 5%;
+    display: flex; flex-wrap: wrap; gap: 2rem;
+    justify-content: space-between; align-items: flex-start;
+  }
+  .footer-brand .logo { font-size: 1.2rem; margin-bottom: 0.5rem; }
+  .footer-tagline { font-size: 0.82rem; color: var(--muted); max-width: 200px; line-height: 1.5; }
+  .footer-links { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+  .footer-col h4 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.8rem; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+  .footer-col ul a { font-size: 0.82rem; color: var(--muted); text-decoration: none; transition: color .2s; }
+  .footer-col ul a:hover { color: #fff; }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 1.5rem 5%; text-align: center;
+    font-size: 0.78rem; color: var(--muted);
+  }
+
+  @media(max-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+    .hero-left { display: flex; flex-direction: column; align-items: center; }
+    .hero-sub { text-align: center; }
+    .hero-btns { justify-content: center; }
+    .store-badges { justify-content: center; }
+    #bus-canvas { max-width: 100%; height: 300px; }
+  }
+  @media(max-width: 768px) {
+    .nav-links { display: none; }
+    .stats .stat-card:first-child { border-radius: 16px 16px 0 0; }
+    .stats .stat-card:last-child  { border-radius: 0 0 16px 16px; }
+    .stats .stat-card { min-width: 48%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+ <div class="logo">
+
+  Ruti
+</div>
+  <ul class="nav-links">
+    <li><a href="#como">¿Cómo funciona?</a></li>
+    <li><a href="#rutas">Rutas</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <a href="#descargar" class="nav-cta">Descargar app</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-left">
+    <div class="badge">
+      <div class="badge-dot"></div>
+      Ahora disponible en Cancún 
+    </div>
+
+    <h1>
+      Muévete en<br>
+      <span class="hl-ocean">Cancún</span> sin<br>
+      <span class="hl-sun">complicaciones</span>
+    </h1>
+
+    <p class="hero-sub">
+      Transporte inteligente. Ve la ruta en tiempo real, paga desde tu celular y sube al autobús con solo escanear tu QR.
+    </p>
+
+    <div class="hero-btns">
+      <a href="#descargar" class="btn-primary">🚌 Empieza ahora</a>
+      <a href="#como" class="btn-secondary">Ver cómo funciona</a>
+    </div>
+
+    <div class="store-badges" id="descargar">
+      <a href="#descargar" class="store-badge">
+        <span class="store-icon">🍎</span>
+        <div>
+          <div style="font-size:0.65rem;color:var(--muted);">Disponible en</div>
+          <div style="font-size:0.85rem;font-weight:500;">App Store</div>
+        </div>
+      </a>
+      <a href="#descargar" class="store-badge">
+        <span class="store-icon">🤖</span>
+        <div>
+          <div style="font-size:0.65rem;color:var(--muted);">Disponible en</div>
+          <div style="font-size:0.85rem;font-weight:500;">Google Play</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- 3D Bus -->
+  <div class="hero-right">
+    <div style="position:relative; width:100%; max-width:600px;">
+      <canvas id="bus-canvas"></canvas>
+      <div class="canvas-loading" id="canvas-loading">
+        <div class="spinner"></div>
+        <span>Cargando modelo 3D…</span>
+      </div>
+      <div class="canvas-hint">🖱️ Arrastra para rotar · Scroll para zoom</div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-num c-ocean">15+</div>
+    <div class="stat-label">Rutas activas</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num c-sun">24/7</div>
+    <div class="stat-label">Servicio disponible</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num c-coral">50k+</div>
+    <div class="stat-label">Viajes realizados</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num c-lime">4.9★</div>
+    <div class="stat-label">Calificación en app</div>
+  </div>
+</div>
+
+<!-- CÓMO FUNCIONA -->
+<section class="section" id="como">
+  <div class="section-tag">¿Cómo funciona?</div>
+  <h2 class="section-title">Tres pasos.<br>Sin complicaciones.</h2>
+  <p class="section-sub">Olvídate del efectivo y de esperar sin saber cuándo llega el camión.</p>
+
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon sun">🗺️</div>
+      <div class="step-title">Ve la ruta en tiempo real</div>
+      <div class="step-desc">Mira en el mapa exactamente dónde está el autobús, cuánto tarda en llegar y todas sus paradas.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon ocean">💳</div>
+      <div class="step-title">Paga desde la app</div>
+      <div class="step-desc">Compra tu boleto con tarjeta, transferencia o monedero digital. Seguro, rápido y sin filas.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon coral">📲</div>
+      <div class="step-title">Sube y escanea tu QR</div>
+      <div class="step-desc">Al llegar el camión, muestra tu código QR. El lector lo valida en segundos y ¡listo, a bordo!</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-icon lime">🎯</div>
+      <div class="step-title">Llega a tu destino</div>
+      <div class="step-desc">La app te notifica cuando te acercas a tu parada para que no te pases. Viaje sin estrés.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section features-section">
+  <div class="section-tag">Características</div>
+  <h2 class="section-title">Todo lo que necesitas<br>en un solo lugar</h2>
+
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-emoji">📍</div>
+      <div class="feat-title">GPS en tiempo real</div>
+      <div class="feat-desc">Sigue el autobús en el mapa segundo a segundo. Sin sorpresas, sin esperas innecesarias.</div>
+      <div class="feat-pill">En vivo</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-emoji">🎫</div>
+      <div class="feat-title">Tickets digitales con QR</div>
+      <div class="feat-desc">Tu boleto vive en el celular. Escaneo instantáneo al subir al camión, sin contacto.</div>
+      <div class="feat-pill">Sin papel</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-emoji">🔔</div>
+      <div class="feat-title">Notificaciones inteligentes</div>
+      <div class="feat-desc">Recibe alertas cuando el camión esté cerca de tu parada o si hay cambios en la ruta.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-emoji">📊</div>
+      <div class="feat-title">Historial de viajes</div>
+      <div class="feat-desc">Revisa todos tus viajes, boletos usados y gastos en un resumen claro y ordenado.</div>
+    </div>
+    <div class="feat-card wide">
+      <div>
+        <div class="feat-emoji">🔒</div>
+        <div class="feat-title">Pagos 100% seguros</div>
+        <div class="feat-desc">Tus datos financieros están encriptados. Aceptamos tarjeta de crédito, débito, transferencia y efectivo en puntos de recarga. Nunca pierdas un boleto ya que están en la nube.</div>
+        <div class="feat-pill">Encriptado SSL</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RUTA MAP -->
+<section class="section map-section" id="rutas">
+  <div class="section-tag">Rutas en Cancún</div>
+  <h2 class="section-title">Cubrimos toda la ciudad</h2>
+  <p class="section-sub">Desde el centro hasta la Zona Hotelera, pasando por las principales colonias y centros comerciales.</p>
+
+  <div class="map-visual">
+    <div class="map-road-h" style="top:48%"></div>
+    <div class="map-road-h" style="top:30%; opacity:.4"></div>
+    <div class="map-road-h" style="top:65%; opacity:.3"></div>
+    <div class="map-road-v" style="left:25%"></div>
+    <div class="map-road-v" style="left:55%; opacity:.5"></div>
+    <div class="map-road-v" style="left:78%; opacity:.3"></div>
+
+    <div class="route-line"></div>
+    <div class="moving-bus">🚌</div>
+
+    <div class="stop-pin" style="left:8%; top:35%;">
+      <div class="pin-circle" style="background:var(--coral);"></div>
+      <div class="pin-label">Centro</div>
+    </div>
+    <div class="stop-pin" style="left:28%; top:35%;">
+      <div class="pin-circle" style="background:var(--ocean);"></div>
+      <div class="pin-label">Mercado 28</div>
+    </div>
+    <div class="stop-pin" style="left:50%; top:35%;">
+      <div class="pin-circle" style="background:var(--sun);"></div>
+      <div class="pin-label">Plaza Las Américas</div>
+    </div>
+    <div class="stop-pin" style="left:72%; top:35%;">
+      <div class="pin-circle" style="background:var(--ocean);"></div>
+      <div class="pin-label">Kukulcán</div>
+    </div>
+    <div class="stop-pin" style="left:90%; top:35%;">
+      <div class="pin-circle" style="background:var(--lime);"></div>
+      <div class="pin-label">Zona Hotelera</div>
+    </div>
+
+    <div style="position:absolute; bottom:1rem; left:1rem; right:1rem; display:flex; gap:1rem; flex-wrap:wrap;">
+      <div style="background:rgba(0,188,212,0.1); border:1px solid rgba(0,188,212,0.2); border-radius:10px; padding:.6rem 1rem; font-size:.8rem;">
+        <span style="color:var(--ocean); font-weight:600;">R1</span> Centro — Zona Hotelera
+      </div>
+      <div style="background:rgba(255,202,40,0.1); border:1px solid rgba(255,202,40,0.2); border-radius:10px; padding:.6rem 1rem; font-size:.8rem;">
+        <span style="color:var(--sun); font-weight:600;">R2</span> SM 64 — Aeropuerto
+      </div>
+      <div style="background:rgba(255,87,34,0.1); border:1px solid rgba(255,87,34,0.2); border-radius:10px; padding:.6rem 1rem; font-size:.8rem;">
+        <span style="color:var(--coral); font-weight:600;">R3</span> Playa del Carmen — Cancún
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- TESTIMONIALS -->
+<section class="section" style="background:rgba(255,255,255,0.02);">
+  <div class="section-tag">Opiniones</div>
+  <h2 class="section-title">Lo que dicen<br>nuestros usuarios</h2>
+
+  <div class="testimonials-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"Ya no tengo que cargar efectivo ni preocuparme si el camión ya pasó. La app me dice exactamente cuándo llega."</div>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:rgba(0,188,212,0.2); color:var(--ocean);">MR</div>
+        <div>
+          <div class="testi-name">María Rodríguez</div>
+          <div class="testi-loc">SM 67, Cancún</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"El QR es super rápido al subir. Ya no pierdo tiempo con efectivo ni cambio."</div>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:rgba(255,202,40,0.2); color:var(--sun);">CL</div>
+        <div>
+          <div class="testi-name">Carlos López</div>
+          <div class="testi-loc">Centro, Cancún</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★☆</div>
+      <div class="testi-text">"Por fin un transporte en Cancún con tecnología real. Me llegó la notificación exacta cuando el camión estaba a 2 paradas."</div>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:rgba(118,255,3,0.2); color:var(--lime);">AP</div>
+        <div>
+          <div class="testi-name">Ana Pérez</div>
+          <div class="testi-loc">Playa del Carmen</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-section" id="contacto">
+  <h2 class="cta-title">¿Listo para moverte<br><span style="color:var(--ocean);">diferente</span>?</h2>
+  <p class="cta-sub">Descarga RutaGo gratis y empieza a viajar de forma inteligente por Cancún desde hoy.</p>
+  <div class="cta-btns">
+    <a href="#descargar" class="btn-primary" style="font-size:1rem; padding:1rem 2rem;">🍎 App Store</a>
+    <a href="#descargar" class="btn-primary" style="font-size:1rem; padding:1rem 2rem; background:var(--lime); color:var(--night);">🤖 Google Play</a>
+  </div>
+  <p style="color:var(--muted); font-size:0.78rem; margin-top:1.5rem; position:relative; z-index:1;">Gratis para descargar · iOS y Android · Cancún, México</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <div class="logo">Ruta<span class="logo-accent">Go</span><span class="logo-dot">.</span></div>
+    <p class="footer-tagline">Transporte inteligente para Cancún y la Riviera Maya.</p>
+  </div>
+  <div class="footer-links">
+    <div class="footer-col">
+      <h4>Producto</h4>
+      <ul>
+        <li><a href="#">Rutas</a></li>
+        <li><a href="#descargar">Descargar</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Empresa</h4>
+      <ul>
+        <li><a href="#">Sobre nosotros</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Trabaja con nosotros</a></li>
+        <li><a href="#">Prensa</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="#">Términos de uso</a></li>
+        <li><a href="#">Privacidad</a></li>
+        <li><a href="#">Cookies</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<div class="footer-bottom">
+  © 2025 RutaGo — Cancún, México. Todos los derechos reservados.
+</div>
+
+<!-- THREE.JS 3D BUS VIEWER -->
+<script>
+(function() {
+  const canvas = document.getElementById('bus-canvas');
+  const loading = document.getElementById('canvas-loading');
+
+  // --- Resize canvas to match CSS size ---
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * window.devicePixelRatio;
+    canvas.height = canvas.clientHeight * window.devicePixelRatio;
+  }
+
+  // --- Minimal Three.js setup without module imports (use CDN scripts) ---
+  // Load Three.js and GLTFLoader via script tags dynamically
+  function loadScript(src, cb) {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = cb;
+    s.onerror = () => { console.error('Failed to load', src); cb(null); };
+    document.head.appendChild(s);
+  }
+
+  loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', function() {
+    if (!window.THREE) { showFallback(); return; }
+
+    loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js', function() {
+      if (!THREE.GLTFLoader) { showFallback(); return; }
+      initScene();
+    });
+  });
+
+  function showFallback() {
+    loading.innerHTML = '<span style="font-size:3rem;">🚌</span><span>Modelo 3D no disponible en este navegador</span>';
+  }
+
+  function initScene() {
+    const W = canvas.clientWidth  || 500;
+    const H = canvas.clientHeight || 420;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(W, H);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 1000);
+    camera.position.set(4, 2.5, 5);
+    camera.lookAt(0, 0.5, 0);
+
+    // Lights
+    const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambient);
+
+    const sun = new THREE.DirectionalLight(0xffeebb, 1.2);
+    sun.position.set(5, 8, 5);
+    sun.castShadow = true;
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight(0x00BCD4, 0.4);
+    fill.position.set(-5, 2, -3);
+    scene.add(fill);
+
+    const rim = new THREE.DirectionalLight(0xFFCA28, 0.3);
+    rim.position.set(0, 5, -6);
+    scene.add(rim);
+
+    // Ground plane (subtle reflection)
+    const groundGeo = new THREE.PlaneGeometry(20, 20);
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0x0a1a2a,
+      roughness: 0.8,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.5
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.01;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Load the GLB
+    const loader = new THREE.GLTFLoader();
+
+    // The file is served from outputs directory
+    loader.load(
+      'autobus.glb',
+      function(gltf) {
+        const model = gltf.scene;
+
+        // Center and scale
+        const box = new THREE.Box3().setFromObject(model);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z);
+        const scale = 2.5 / maxDim;
+
+        model.position.sub(center.multiplyScalar(scale));
+        model.scale.setScalar(scale);
+        model.position.y += size.y * scale * 0.5 - 0.05;
+
+        model.traverse(child => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
+
+        scene.add(model);
+        loading.style.display = 'none';
+
+        // Auto-rotate idle
+        let autoRotate = true;
+        let autoRotateTimeout;
+
+        // Mouse / touch orbit
+        let isDragging = false;
+        let prevX = 0, prevY = 0;
+        let rotX = 0, rotY = 0;
+        let targetRotX = 0.15, targetRotY = 0;
+        let zoom = 1;
+
+        canvas.addEventListener('mousedown', e => {
+          isDragging = true; prevX = e.clientX; prevY = e.clientY;
+          autoRotate = false;
+          clearTimeout(autoRotateTimeout);
+        });
+        window.addEventListener('mouseup', () => {
+          isDragging = false;
+          autoRotateTimeout = setTimeout(() => { autoRotate = true; }, 3000);
+        });
+        window.addEventListener('mousemove', e => {
+          if (!isDragging) return;
+          const dx = e.clientX - prevX;
+          const dy = e.clientY - prevY;
+          targetRotY += dx * 0.008;
+          targetRotX += dy * 0.004;
+          targetRotX = Math.max(-0.5, Math.min(0.6, targetRotX));
+          prevX = e.clientX; prevY = e.clientY;
+        });
+
+        canvas.addEventListener('wheel', e => {
+          zoom += e.deltaY * 0.001;
+          zoom = Math.max(0.5, Math.min(2.5, zoom));
+        }, { passive: true });
+
+        // Touch
+        let lastTouchX = 0;
+        canvas.addEventListener('touchstart', e => {
+          lastTouchX = e.touches[0].clientX;
+          autoRotate = false; clearTimeout(autoRotateTimeout);
+        });
+        canvas.addEventListener('touchmove', e => {
+          const dx = e.touches[0].clientX - lastTouchX;
+          targetRotY += dx * 0.012;
+          lastTouchX = e.touches[0].clientX;
+        });
+        canvas.addEventListener('touchend', () => {
+          autoRotateTimeout = setTimeout(() => { autoRotate = true; }, 3000);
+        });
+
+        // Resize
+        window.addEventListener('resize', () => {
+          const W2 = canvas.clientWidth;
+          const H2 = canvas.clientHeight;
+          renderer.setSize(W2, H2);
+          camera.aspect = W2 / H2;
+          camera.updateProjectionMatrix();
+        });
+
+        // Animate
+        const clock = new THREE.Clock();
+        function animate() {
+          requestAnimationFrame(animate);
+          const delta = clock.getDelta();
+
+          if (autoRotate) {
+            targetRotY += delta * 0.4;
+          }
+
+          rotX += (targetRotX - rotX) * 0.08;
+          rotY += (targetRotY - rotY) * 0.08;
+
+          model.rotation.x = rotX;
+          model.rotation.y = rotY;
+
+          camera.position.set(
+            4 * zoom * Math.sin(0),
+            2.5 * zoom,
+            5 * zoom
+          );
+          camera.lookAt(0, 0.5, 0);
+
+          renderer.render(scene, camera);
+        }
+        animate();
+      },
+      function(xhr) {
+        const pct = Math.round(xhr.loaded / xhr.total * 100);
+        if (isFinite(pct)) loading.querySelector('span').textContent = `Cargando modelo… ${pct}%`;
+      },
+      function(err) {
+        console.error('GLB load error:', err);
+        // Try alternate path
+        loading.innerHTML = '<span style="font-size:3rem;">🚌</span><span style="font-size:0.85rem;color:#8892AA;">Coloca autobus.glb junto al HTML para ver el modelo 3D</span>';
+      }
+    );
+  }
+})();
+</script>
+
+<!-- DOWNLOAD SCRIPT -->
+<script>
+(function() {
+  const CONFIG = {
+    androidAPK: 'https://tu-dominio.com/RutaGo.apk',
+    iosAppStore: 'https://apps.apple.com/mx/app/rutago/id0000000000',
+    iosTestFlight: 'https://testflight.apple.com/join/XXXXXX',
+    playStore: 'https://play.google.com/store/apps/details?id=com.rutago.app',
+    fallback: '#contacto'
+  };
+
+  function getOS() {
+    const ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) return 'android';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    return 'desktop';
+  }
+
+  function handleDownload(e) {
+    e.preventDefault();
+    const os = getOS();
+    if (os === 'android') {
+      if (CONFIG.playStore.includes('play.google.com')) window.open(CONFIG.playStore, '_blank');
+      else if (CONFIG.androidAPK) window.location.href = CONFIG.androidAPK;
+      else alert('Descarga Android no disponible aún.');
+    } else if (os === 'ios') {
+      if (CONFIG.iosAppStore.includes('apps.apple.com')) window.open(CONFIG.iosAppStore, '_blank');
+      else if (CONFIG.iosTestFlight) window.open(CONFIG.iosTestFlight, '_blank');
+      else alert('La versión para iOS estará disponible pronto.');
+    } else {
+      showDesktopModal();
+    }
+  }
+
+  function showDesktopModal() {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:9999;backdrop-filter:blur(6px);';
+    overlay.innerHTML = `
+      <div style="background:#111827;border:1px solid rgba(255,255,255,0.15);border-radius:24px;padding:2rem;text-align:center;max-width:360px;width:90%;color:#fff;font-family:'DM Sans',sans-serif;">
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;">📱 Descarga RutaGo en tu celular</h3>
+        <p style="color:#8892AA;font-size:0.9rem;margin-bottom:1.5rem;">Escanea el código QR con tu teléfono o abre esta página desde tu dispositivo móvil.</p>
+        <div style="background:#fff;padding:1rem;border-radius:12px;display:inline-block;margin-bottom:1rem;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(window.location.href)}" alt="QR" style="display:block;width:150px;height:150px;">
+        </div>
+        <p style="font-size:0.75rem;color:#8892AA;">Disponible para Android y iOS</p>
+        <button onclick="this.closest('div').parentElement.remove()" style="margin-top:1rem;background:#00BCD4;color:#fff;border:none;padding:0.6rem 1.5rem;border-radius:50px;cursor:pointer;font-family:'DM Sans',sans-serif;">Cerrar</button>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('a[href="#descargar"], .store-badge, .cta-btns .btn-primary').forEach(btn => {
+      btn.addEventListener('click', handleDownload);
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
